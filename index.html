@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>СветСмета — Расчёт оборудования</title>
+  <title>LUX GRIP ETC - price</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-512.png">
   <meta name="theme-color" content="#0f172a">
   <link rel="stylesheet" href="./style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
@@ -12,16 +13,20 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/vfs_fonts.js"></script>
 </head>
 <body>
-  <header class="header">
+    <header class="header">
     <div>
       <h1>LUX GRIP ETC</h1>
-      <span id="priceStatus" class="status-badge">Прайс не загружен</span>
+      <span id="priceStatus" class="status-badge">Загрузка прайса...</span>
     </div>
-    <label class="btn btn-secondary">
-      Обновить прайс (.xlsx)
-      <input type="file" id="excelInput" accept=".xlsx, .xls" hidden>
-    </label>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button id="resetPriceBtn" class="btn btn-danger-outline" style="margin: 0;" hidden>Базовый прайс</button>
+      <label class="btn btn-secondary">
+        Свой прайс (.xlsx)
+        <input type="file" id="excelInput" accept=".xlsx, .xls" hidden>
+      </label>
+    </div>
   </header>
+
 
   <main class="container">
     <section class="search-section">
@@ -80,6 +85,7 @@
 
   <script src="./export.js"></script>
   <script src="./catalog.js"></script>
+  <script src="./price-loader.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

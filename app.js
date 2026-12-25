@@ -1,13 +1,12 @@
 const STORAGE_CATALOG = 'light_calc_catalog_v1';
 const STORAGE_META = 'light_calc_meta_v1';
 const STORAGE_CART = 'light_calc_cart_v1';
+const STORAGE_CUSTOM = 'light_calc_is_custom_v1';
 
 let catalog = [];
 let cart = new Map();
 let catalogView = null;
 
-const excelInput = document.getElementById('excelInput');
-const priceStatus = document.getElementById('priceStatus');
 const searchInput = document.getElementById('searchInput');
 const clearSearch = document.getElementById('clearSearch');
 const searchResults = document.getElementById('searchResults');
@@ -91,39 +90,6 @@ function addItemToCart(itemId) {
   existing ? (existing.qty += 1) : cart.set(item.id, { item, qty: 1 });
   saveCart();
   renderCart();
-}
-
-excelInput.addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-  const parsed = parseWorkbook(workbook);
-
-  if (parsed.length === 0) {
-    alert('Не удалось найти позиции с ценами. Проверьте формат файла.');
-    return;
-  }
-
-  catalog = parsed;
-  const meta = { count: catalog.length, updatedAt: new Date().toLocaleDateString('ru-RU') };
-  localStorage.setItem(STORAGE_CATALOG, JSON.stringify(catalog));
-  localStorage.setItem(STORAGE_META, JSON.stringify(meta));
-
-  const priceByName = new Map(catalog.map((it) => [normalizeText(it.name), it]));
-  cart.forEach((entry) => {
-    const fresh = priceByName.get(normalizeText(entry.item.name));
-    if (fresh) entry.item = fresh;
-  });
-
-  updateStatusUI(meta);
-  if (catalogView) catalogView.refresh();
-  saveCart();
-  renderCart();
-  excelInput.value = '';
-});
-
-function updateStatusUI(meta) {
-  priceStatus.textContent = meta ? `В базе: ${meta.count} поз. (обновлён ${meta.updatedAt})` : 'Прайс не загружен';
 }
 
 function performSearch(query) {
@@ -243,13 +209,34 @@ function saveCart() {
 
 (function init() {
   const savedCatalog = localStorage.getItem(STORAGE_CATALOG);
-  const savedMeta = localStorage.getItem(STORAGE_META);
   const savedCart = localStorage.getItem(STORAGE_CART);
   if (savedCatalog) catalog = JSON.parse(savedCatalog);
-  if (savedMeta) updateStatusUI(JSON.parse(savedMeta));
   if (savedCart) cart = new Map(JSON.parse(savedCart));
+
   if (window.initCatalogView) {
     catalogView = window.initCatalogView(() => catalog, () => cart, addItemToCart);
   }
   renderCart();
+
+  if (window.setupPriceManager) {
+    const pm = window.setupPriceManager({
+      STORAGE_CATALOG,
+      STORAGE_META,
+      STORAGE_CUSTOM,
+      parseWorkbook,
+      normalizeText,
+      onCatalogReady: (freshCatalog, normFn) => {
+        catalog = freshCatalog;
+        const priceByName = new Map(catalog.map((it) => [normFn(it.name), it]));
+        cart.forEach((entry) => {
+          const fresh = priceByName.get(normFn(entry.item.name));
+          if (fresh) entry.item = fresh;
+        });
+        if (catalogView) catalogView.refresh();
+        saveCart();
+        renderCart();
+      }
+    });
+    pm.loadDefaultPrice();
+  }
 })();

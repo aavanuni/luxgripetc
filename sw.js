@@ -1,4 +1,4 @@
-const CACHE_NAME = 'light-calc-v3';
+const CACHE_NAME = 'light-calc-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,11 @@ const ASSETS = [
   './app.js',
   './export.js',
   './manifest.json',
+  './price-loader.js',
+  './catalog.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.76/pdfmake.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.76/vfs_fonts.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/pdfmake.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/vfs_fonts.js'
 ];
 
 self.addEventListener('install', (e) => {
