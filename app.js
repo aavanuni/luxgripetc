@@ -1,3 +1,34 @@
+const safeStorage = (function () {
+  const memoryStorage = Object.create(null);
+
+  return {
+    getItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (err) {
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+      }
+    },
+    setItem(key, value) {
+      const strVal = String(value);
+      memoryStorage[key] = strVal;
+      try {
+        window.localStorage.setItem(key, strVal);
+      } catch (err) {
+      }
+    },
+    removeItem(key) {
+      delete memoryStorage[key];
+      try {
+        window.localStorage.removeItem(key);
+      } catch (err) {
+      }
+    }
+  };
+})();
+
+window.safeStorage = safeStorage;
+
 const STORAGE_CATALOG = 'light_calc_catalog_v1';
 const STORAGE_META = 'light_calc_meta_v1';
 const STORAGE_CART = 'light_calc_cart_v1';
@@ -492,9 +523,9 @@ if (exportExcelBtn) exportExcelBtn.addEventListener('click', () => window.export
 
 function saveCart() {
   try {
-    localStorage.setItem(STORAGE_CART, JSON.stringify(Array.from(cart.entries())));
+    safeStorage.setItem(STORAGE_CART, JSON.stringify(Array.from(cart.entries())));
   } catch (err) {
-    console.warn('Не удалось сохранить смету в localStorage:', err);
+    console.warn('Не удалось сохранить смету в safeStorage:', err);
   }
 }
 
@@ -742,34 +773,34 @@ function saveCart() {
 
 (function init() {
   try {
-    const savedCatalog = localStorage.getItem(STORAGE_CATALOG);
+    const savedCatalog = safeStorage.getItem(STORAGE_CATALOG);
     if (savedCatalog) {
       const parsedCatalog = JSON.parse(savedCatalog);
       if (Array.isArray(parsedCatalog)) {
         catalog = rebuildCatalogIndex(parsedCatalog);
       } else {
-        localStorage.removeItem(STORAGE_CATALOG);
+        safeStorage.removeItem(STORAGE_CATALOG);
       }
     }
   } catch (err) {
     console.warn('Сброс повреждённого кэша каталога:', err);
-    localStorage.removeItem(STORAGE_CATALOG);
+    safeStorage.removeItem(STORAGE_CATALOG);
     catalog = [];
   }
 
   try {
-    const savedCart = localStorage.getItem(STORAGE_CART);
+    const savedCart = safeStorage.getItem(STORAGE_CART);
     if (savedCart) {
       const parsedCart = JSON.parse(savedCart);
       if (Array.isArray(parsedCart)) {
         cart = new Map(parsedCart);
       } else {
-        localStorage.removeItem(STORAGE_CART);
+        safeStorage.removeItem(STORAGE_CART);
       }
     }
   } catch (err) {
     console.warn('Сброс повреждённого кэша сметы:', err);
-    localStorage.removeItem(STORAGE_CART);
+    safeStorage.removeItem(STORAGE_CART);
     cart = new Map();
   }
 
