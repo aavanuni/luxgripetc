@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#d62839">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>TC ELECTRIC — HALL OF LIGHT</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-512.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-512.png">
   <link rel="stylesheet" href="./style.css">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.min.js" defer></script>
   <script src="./smart-parser.js" defer></script>
@@ -78,7 +80,7 @@
           <h2>Смета комплекта</h2>
           <span class="cart-hint-tag">Цену можно править прямо в строке</span>
         </div>
-        <button type="button" id="toggleCartFilterBtn" class="btn-cart-search">
+        <button type="button" id="toggleCartFilterBtn" class="btn-cart-search" hidden>
           <span>🔍 Поиск в смете</span>
         </button>
       </div>
