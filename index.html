@@ -2,72 +2,95 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LUX GRIP ETC - price</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#d62839">
+  <title>TC ELECTRIC — HALL OF LIGHT</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-512.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon-512.png">
-  <meta name="theme-color" content="#0f172a">
   <link rel="stylesheet" href="./style.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.5/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/pdfmake.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.12/vfs_fonts.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.min.js" defer></script>
+  <script src="./smart-parser.js" defer></script>
+  <script src="./price-loader.js" defer></script>
+  <script src="./catalog.js" defer></script>
+  <script src="./export.js" defer></script>
+  <script src="./app.js" defer></script>
 </head>
 <body>
-    <header class="header">
-    <div>
-      <h1>LUX GRIP ETC</h1>
+  <header class="header">
+    <div class="brand-block">
+      <div class="brand-top">
+        <span class="led-dot led-red led-pulse" aria-hidden="true"></span>
+        <span class="tc-monogram">tc electric</span>
+        <span class="version-tag">v2.0</span>
+      </div>
+      <h1>HALL OF LIGHT</h1>
       <span id="priceStatus" class="status-badge">Загрузка прайса...</span>
     </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <button id="resetPriceBtn" class="btn btn-danger-outline" style="margin: 0;" hidden>Базовый прайс</button>
-      <label class="btn btn-secondary">
-        Свой прайс (.xlsx)
-        <input type="file" id="excelInput" accept=".xlsx, .xls" hidden>
-      </label>
+    <div class="price-controls">
+      <label for="excelInput" class="btn btn-footswitch-light">Загрузить .xlsx</label>
+      <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" hidden>
+      <button type="button" id="resetPriceBtn" class="btn btn-ghost" hidden>Сбросить прайс</button>
     </div>
   </header>
 
-
   <main class="container">
-    <section class="search-section">
-      <div class="search-box">
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="поиск по каталогу..."
-          autocomplete="off"
-        >
-        <button id="clearSearch" class="clear-btn" title="Очистить" hidden>×</button>
-      </div>
-      <div id="searchResults" class="search-results" hidden></div>
-    </section>    
-    <!-- Каталог по разделам -->
-    <section class="catalog-section">
-      <button id="toggleCatalogBtn" class="catalog-toggle" type="button">
-        <span>Каталог по разделам</span>
-        <span id="catalogToggleIcon">▼</span>
-      </button>
-      <div id="catalogCategories" class="catalog-categories" hidden></div>
-    </section>
+    <div class="picker-zone">
+      <section class="search-section">
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="Поиск по базе (например: m18, skypanel, сэндбэг)..." autocomplete="off">
+          <button type="button" id="clearSearch" class="clear-btn" aria-label="Очистить" hidden>&times;</button>
+        </div>
+        <div id="searchResults" class="search-results" hidden></div>
+      </section>
 
+      <section class="catalog-section">
+        <div class="catalog-action-row">
+          <button type="button" id="toggleCatalogBtn" class="catalog-toggle">
+            <span>Каталог по разделам</span>
+            <span id="catalogToggleIcon">▼</span>
+          </button>
+          <button type="button" id="openImportModalBtn" class="btn btn-hof-import">
+            <span>Загрузить список / смету</span>
+          </button>
+        </div>
+        <div id="catalogCategories" class="catalog-categories" hidden></div>
+      </section>
+    </div>
 
     <section class="params-bar">
-      <div class="param-group">
-        <label for="shiftsInput">Смен:</label>
+      <div class="knob-card">
+        <label for="shiftsInput">СМЕНЫ</label>
         <input type="number" id="shiftsInput" min="0.5" step="0.5" value="1">
       </div>
-      <div class="param-group">
-        <label for="discountInput">Скидка, %:</label>
-        <input type="number" id="discountInput" min="0" max="100" step="1" value="0">
+      <div class="knob-card">
+        <label for="discountInput">СКИДКА %</label>
+        <input type="number" id="discountInput" min="0" max="100" step="1" value="50">
       </div>
-      <button id="clearCartBtn" class="btn btn-danger-outline">Очистить</button>
+      <button type="button" id="clearCartBtn" class="btn btn-danger-outline">Очистить</button>
     </section>
 
-    <section class="cart-section">
-      <h2>Выбранное оборудование</h2>
-      <div id="cartEmpty" class="empty-state">
-        Начните вводить название прибора в поиске выше и кликните по позиции, чтобы добавить её в смету.
+    <section class="cart-section cart-zone">
+      <div class="cart-header-row">
+        <div>
+          <h2>Смета комплекта</h2>
+          <span class="cart-hint-tag">Цену можно править прямо в строке</span>
+        </div>
+        <button type="button" id="toggleCartFilterBtn" class="btn-cart-search">
+          <span>🔍 Поиск в смете</span>
+        </button>
       </div>
+
+      <div id="cartFilterBar" class="cart-filter-bar" hidden>
+        <input type="search" id="cartFilterInput" placeholder="Фильтр по текущей смете (например: соты, м18)..." autocomplete="off">
+        <button type="button" id="clearCartFilterBtn" class="btn-cart-filter-close" aria-label="Закрыть поиск">Закрыть</button>
+      </div>
+
+      <div id="cartNavChips" class="cart-nav-chips" hidden></div>
+
+      <div id="cartEmpty" class="empty-state">Комплект пуст. Добавьте приборы через поиск, каталог или загрузите готовую смету.</div>
       <div id="cartList" class="cart-list"></div>
     </section>
   </main>
@@ -78,14 +101,71 @@
       <div class="total-main">Итого: <span id="totalValue">0 ₽</span></div>
     </div>
     <div class="export-actions">
-      <button id="exportPdfBtn" class="btn btn-primary" disabled>PDF</button>
-      <button id="exportExcelBtn" class="btn btn-excel" disabled>Excel</button>
-
+      <button type="button" id="exportPdfBtn" class="btn btn-pdf" disabled>PDF</button>
+      <button type="button" id="exportExcelBtn" class="btn btn-excel" disabled>Excel</button>
+    </div>
   </footer>
 
-  <script src="./export.js"></script>
-  <script src="./catalog.js"></script>
-  <script src="./price-loader.js"></script>
-  <script src="./app.js"></script>
+  <!-- Модальное окно умного импорта смет и списков -->
+  <div id="importModal" class="modal-backdrop" hidden>
+    <div class="modal-pedal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="led-dot led-red"></span>
+          <h3 id="importModalTitle">Загрузка списка или сметы</h3>
+        </div>
+        <button type="button" id="closeImportModalBtn" class="modal-close-btn" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <div class="camera-tip-box">
+        <div class="camera-tip-header">
+          <span class="camera-tip-badge">СПИСОК НА САЛФЕТКЕ?</span>
+          <button type="button" id="toggleCameraTipBtn" class="camera-tip-toggle">Как загрузить рукописный список ▾</button>
+        </div>
+        <div id="cameraTipBody" class="camera-tip-body" hidden>
+          <p><strong>1. Наведите камеру телефона</strong> (или откройте фото списка в Галерее / Google Фото).</p>
+          <p><strong>2. Нажмите значок текста (Live Text / Объектив)</strong> в углу экрана и выберите <em>«Скопировать всё»</em>.</p>
+          <p><strong>3. Вставьте скопированный текст в поле ниже</strong> — калькулятор сам распознает приборы, количество и сверит с вашим прайсом.</p>
+        </div>
+      </div>
+
+      <!-- Шаг 1: Ввод текста или загрузка файла -->
+      <div id="importInputStep" class="modal-body">
+        <div class="import-mode-switch">
+          <button type="button" class="mode-opt active" data-import-mode="append">Добавить к текущему</button>
+          <button type="button" class="mode-opt" data-import-mode="replace">Заменить комплект</button>
+        </div>
+
+        <label for="importTextArea" class="field-label">Вставьте список из мессенджера, заметки или после сканера камеры:</label>
+        <textarea id="importTextArea" rows="7" placeholder="Например:&#10;2х Скайпанель S60&#10;ARRI M18 - 1 шт&#10;Астера Титан 8 шт&#10;Систенд 40 - 6"></textarea>
+
+        <div class="import-file-row">
+          <label for="importFileInput" class="btn btn-footswitch-light">Выбрать файл (.xlsx, .csv, .txt)</label>
+          <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv,.txt" hidden>
+          <span id="importFileName" class="import-file-name">Файл не выбран</span>
+        </div>
+
+        <button type="button" id="parseImportBtn" class="btn btn-hof-primary btn-full">Распознать и найти в каталоге</button>
+      </div>
+
+      <!-- Шаг 2: Сверка распознанных позиций с прайсом -->
+      <div id="importPreviewStep" class="modal-body" hidden>
+        <div class="preview-summary-bar">
+          <span id="previewStatsText">Найдено позиций: 0</span>
+          <button type="button" id="backToImportInputBtn" class="btn-link-back">← Назад к тексту</button>
+        </div>
+
+        <div class="preview-legend">
+          <span><i class="led-dot led-green-sm"></i> Точно</span>
+          <span><i class="led-dot led-amber-sm"></i> Уточнить</span>
+          <span><i class="led-dot led-red-sm"></i> Вне прайса (0 ₽)</span>
+        </div>
+
+        <div id="importMatchList" class="import-match-list"></div>
+
+        <button type="button" id="confirmImportBtn" class="btn btn-hof-primary btn-full">Добавить в смету</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

@@ -1,3 +1,11 @@
+function formatShortDate() {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yy = String(now.getFullYear()).slice(-2);
+  return `${dd}.${mm}.${yy}`;
+}
+
 window.exportToPdf = function (cart, calcData) {
   if (typeof pdfMake === 'undefined') {
     alert('Библиотека PDF ещё не загрузилась. Обновите страницу.');
@@ -6,6 +14,7 @@ window.exportToPdf = function (cart, calcData) {
 
   const { shifts, discount, subtotal, total } = calcData;
   const dateStr = new Date().toLocaleDateString('ru-RU');
+  const fileDate = formatShortDate();
 
   const tableBody = [
     [
@@ -18,7 +27,6 @@ window.exportToPdf = function (cart, calcData) {
     ]
   ];
 
-  // Группируем выбранные приборы по разделам прайса
   const groups = new Map();
   cart.forEach((entry) => {
     const cat = entry.item.category || 'Прочее оборудование';
@@ -28,7 +36,6 @@ window.exportToPdf = function (cart, calcData) {
 
   let idx = 1;
   groups.forEach((entries, categoryName) => {
-    // Строка-заголовок раздела на всю ширину таблицы
     tableBody.push([
       {
         text: categoryName,
@@ -111,11 +118,14 @@ window.exportToPdf = function (cart, calcData) {
     defaultStyle: { fontSize: 9, color: '#0f172a' }
   };
 
-  pdfMake.createPdf(docDefinition).download(`Смета_свет_${new Date().toISOString().slice(0, 10)}.pdf`);
+  pdfMake.createPdf(docDefinition).download(`g&e_${fileDate}.pdf`);
 };
 
 window.exportToExcel = function (cart, calcData) {
   const { shifts, discount, subtotal, total } = calcData;
+  const fileDate = formatShortDate();
+  const discountRate = discount / 100;
+
   const rows = [
     ['№', 'Наименование оборудования', 'Цена за\nсмену, ₽', 'Кол-во,\nшт.', 'Смен', 'Сумма без\nскидки, ₽', 'Скидка,\n%', 'Итого со\nскидкой, ₽']
   ];
@@ -133,34 +143,54 @@ window.exportToExcel = function (cart, calcData) {
   groups.forEach((entries, categoryName) => {
     const rowIndex = rows.length;
     rows.push(['', categoryName.toUpperCase(), '', '', '', '', '', '']);
-    // Объединяем ячейки подзаголовка раздела на всю ширину таблицы (колонки B..H)
     merges.push({ s: { r: rowIndex, c: 1 }, e: { r: rowIndex, c: 7 } });
 
     entries.forEach(({ item, qty }) => {
-      const sumNoDisc = item.price * qty * shifts;
-      const sumWithDisc = sumNoDisc * (1 - discount / 100);
-      rows.push([idx++, item.name, item.price, qty, shifts, Math.round(sumNoDisc), discount, Math.round(sumWithDisc)]);
+      const excelRowNum = rows.length + 1;
+      const sumNoDisc = Math.round(item.price * qty * shifts);
+      const sumWithDisc = Math.round(sumNoDisc * (1 - discountRate));
+
+      rows.push([
+        idx++,
+        item.name,
+        item.price,
+        qty,
+        shifts,
+        { t: 'n', f: `C${excelRowNum}*D${excelRowNum}*E${excelRowNum}`, v: sumNoDisc, z: '#,##0' },
+        { t: 'n', v: discountRate, z: '0%' },
+        { t: 'n', f: `F${excelRowNum}*(1-G${excelRowNum})`, v: sumWithDisc, z: '#,##0' }
+      ]);
     });
   });
 
+  const lastDataRow = rows.length;
   rows.push([]);
-  rows.push(['', 'ИТОГО ПО СМЕТЕ:', '', '', '', Math.round(subtotal), `${discount}%`, Math.round(total)]);
+  rows.push([
+    '',
+    'ИТОГО ПО СМЕТЕ:',
+    '',
+    '',
+    '',
+    { t: 'n', f: `SUM(F2:F${lastDataRow})`, v: Math.round(subtotal), z: '#,##0' },
+    { t: 'n', v: discountRate, z: '0%' },
+    { t: 'n', f: `SUM(H2:H${lastDataRow})`, v: Math.round(total), z: '#,##0' }
+  ]);
 
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!merges'] = merges;
-  ws['!rows'] = [{ hpt: 28 }]; // Высота шапки под две строки текста
+  ws['!rows'] = [{ hpt: 28 }];
   ws['!cols'] = [
-    { wch: 4 },  // №
-    { wch: 44 }, // Наименование
-    { wch: 11 }, // Цена за смену
-    { wch: 8 },  // Кол-во
-    { wch: 7 },  // Смен
-    { wch: 12 }, // Сумма без скидки
-    { wch: 8 },  // Скидка
-    { wch: 12 }  // Итого со скидкой
+    { wch: 4 },
+    { wch: 44 },
+    { wch: 11 },
+    { wch: 8 },
+    { wch: 7 },
+    { wch: 13 },
+    { wch: 9 },
+    { wch: 13 }
   ];
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Смета');
-  XLSX.writeFile(wb, `Смета_свет_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  XLSX.writeFile(wb, `g&e_${fileDate}.xlsx`);
 };
