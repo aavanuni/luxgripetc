@@ -30,12 +30,31 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
+body {
+  touch-action: manipulation;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: radial-gradient(circle at 50% 0%, #1d1f26 0%, #111215 70%);
   color: var(--silk-white);
-  padding-bottom: 98px;
+  padding-bottom: calc(98px + env(safe-area-inset-bottom));
   min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+.btn > *,
+button > * {
+  pointer-events: none;
 }
 
 .led-dot {
@@ -93,8 +112,10 @@ body {
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.08s, background-color 0.15s, border-color 0.15s;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .btn:active:not(:disabled) { transform: translateY(2px); }
@@ -105,28 +126,24 @@ body {
   color: #111215;
   box-shadow: 0 3px 0 var(--footswitch-shadow);
 }
-.btn-footswitch-light:hover:not(:disabled) { background: #fff; }
 
 .btn-hof-primary {
   background: var(--hof-red);
   color: #fff;
   box-shadow: 0 3px 0 var(--hof-red-dark);
 }
-.btn-hof-primary:hover:not(:disabled) { background: #e63244; }
 
 .btn-pdf {
   background: #3b82f6;
   color: #ffffff;
   box-shadow: 0 3px 0 #1d4ed8;
 }
-.btn-pdf:hover:not(:disabled) { background: #2563eb; }
 
 .btn-excel {
   background: #107c41;
   color: #ffffff;
   box-shadow: 0 3px 0 #084d27;
 }
-.btn-excel:hover:not(:disabled) { background: #0b5c2f; }
 
 .btn-ghost {
   background: rgba(0, 0, 0, 0.3);
@@ -143,7 +160,6 @@ body {
   color: var(--led-red);
   padding: 8px 14px;
 }
-.btn-danger-outline:hover { background: rgba(239, 68, 68, 0.14); }
 
 .btn-full { width: 100%; padding: 13px 16px; font-size: 0.95rem; }
 
@@ -183,6 +199,7 @@ body {
   color: var(--silk-muted);
   font-size: 1.5rem;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .search-results {
@@ -192,6 +209,7 @@ body {
   right: 0;
   max-height: 380px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--chassis-dark);
   border: 1.5px solid var(--hof-red);
   border-radius: 10px;
@@ -206,9 +224,11 @@ body {
   padding: 11px 14px;
   border-bottom: 1px solid var(--border-metal);
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   gap: 12px;
 }
-.result-item:hover { background: var(--chassis-hover); }
 .result-item.in-cart-row,
 .cat-item-row.in-cart-row { background: rgba(214, 40, 57, 0.08); }
 
@@ -241,12 +261,6 @@ body {
   transition: opacity 0.12s ease;
 }
 
-.result-item:hover .inline-qty-box.hover-only,
-.cat-item-row:hover .inline-qty-box.hover-only {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 .inline-qty-btn {
   width: 26px;
   height: 26px;
@@ -258,11 +272,13 @@ body {
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.inline-qty-btn:hover { background: #e63244; }
 
 .inline-qty-input {
   width: 38px;
@@ -292,8 +308,10 @@ body {
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.catalog-toggle:hover { background: rgba(214, 40, 57, 0.18); }
 
 .btn-hof-import {
   background: var(--chassis-elevated);
@@ -303,7 +321,6 @@ body {
   padding: 12px 15px;
   white-space: nowrap;
 }
-.btn-hof-import:hover { background: rgba(214, 40, 57, 0.18); }
 
 .catalog-categories {
   margin-top: 10px;
@@ -312,6 +329,7 @@ body {
   border-radius: 10px;
   max-height: 440px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .cat-group { border-bottom: 1px solid var(--border-metal); }
@@ -328,9 +346,11 @@ body {
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   gap: 10px;
 }
-.cat-header:hover { background: var(--chassis-hover); }
 .cat-count { font-size: 0.74rem; color: var(--silk-muted); white-space: nowrap; }
 .cat-items { background: var(--slot-bg); }
 
@@ -341,9 +361,11 @@ body {
   padding: 10px 14px 10px 20px;
   border-top: 1px solid rgba(46, 50, 60, 0.55);
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   gap: 12px;
 }
-.cat-item-row:hover { background: var(--chassis-hover); }
 
 .params-bar {
   display: flex;
@@ -411,8 +433,10 @@ body {
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.btn-cart-search:hover,
 .btn-cart-search.active {
   border-color: var(--cart-accent);
   background: #2b384f;
@@ -447,6 +471,7 @@ body {
   color: #94a3b8;
   font-size: 1.2rem;
   cursor: pointer;
+  touch-action: manipulation;
   padding: 0 4px;
 }
 
@@ -457,6 +482,7 @@ body {
 }
 
 /* Контрастные заголовки разделов внутри корзины */
+.cart-section-group,
 .cart-section-block {
   margin-bottom: 12px;
   border: 1px solid var(--cart-border);
@@ -480,11 +506,14 @@ body {
   letter-spacing: 0.03em;
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   gap: 10px;
 }
-.cart-section-header:hover { background: linear-gradient(90deg, #2f3e57 0%, #253145 100%); }
 .cart-section-header.is-custom-sec { border-left-color: var(--hof-red); }
 
+.cart-section-stats,
 .cart-section-meta {
   font-size: 0.74rem;
   font-weight: 700;
@@ -495,12 +524,14 @@ body {
   white-space: nowrap;
 }
 
+.cart-section-items,
 .cart-section-body {
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
+.cart-section-items[hidden],
 .cart-section-body[hidden] { display: none; }
 
 .empty-state {
@@ -583,8 +614,10 @@ body {
   font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.qty-btn:hover { background: #334057; }
 
 .qty-input {
   width: 46px;
@@ -607,8 +640,10 @@ body {
   color: var(--led-red);
   font-size: 1.15rem;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.remove-item-btn:hover { background: var(--led-red); color: #fff; }
 
 .footer-bar {
   position: fixed;
@@ -618,7 +653,7 @@ body {
   background: var(--chassis-dark);
   border-top: 1px solid var(--border-bright);
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65);
-  padding: 12px 18px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -635,12 +670,11 @@ body {
 .total-main span { color: #ff4d5e; }
 .export-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
-/* Модалка импорта */
+/* Модалка импорта (без backdrop-filter: blur для корректного тача в iOS Safari) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(8, 9, 12, 0.84);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 9, 12, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -673,7 +707,14 @@ body {
 }
 .modal-title-group { display: flex; align-items: center; gap: 10px; }
 .modal-header h3 { font-size: 1.02rem; font-weight: 800; text-transform: uppercase; }
-.modal-close-btn { background: none; border: none; color: var(--silk-muted); font-size: 1.6rem; cursor: pointer; }
+.modal-close-btn {
+  background: none;
+  border: none;
+  color: var(--silk-muted);
+  font-size: 1.6rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 
 .camera-tip-box {
   background: rgba(214, 40, 57, 0.1);
@@ -682,13 +723,23 @@ body {
 }
 .camera-tip-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .camera-tip-badge { font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: var(--hof-red); color: #fff; }
-.camera-tip-toggle { background: none; border: none; color: var(--silk-white); font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.camera-tip-toggle {
+  background: none;
+  border: none;
+  color: var(--silk-white);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: underline;
+}
 .camera-tip-body { margin-top: 8px; font-size: 0.82rem; line-height: 1.45; color: var(--silk-muted); }
 .camera-tip-body strong { color: var(--silk-white); }
 
 .modal-body {
   padding: 16px 18px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -713,6 +764,9 @@ body {
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .mode-opt.active { background: var(--footswitch-steel); color: #111215; }
 
@@ -736,7 +790,15 @@ body {
 .import-file-name { font-size: 0.8rem; color: var(--silk-muted); }
 
 .preview-summary-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; }
-.btn-link-back { background: none; border: none; color: #ff6b7a; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.btn-link-back {
+  background: none;
+  border: none;
+  color: #ff6b7a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 
 .preview-legend {
   display: flex;
@@ -748,7 +810,14 @@ body {
 }
 .preview-legend span { display: inline-flex; align-items: center; gap: 5px; }
 
-.import-match-list { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.import-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 .match-row {
   background: var(--slot-bg);
@@ -804,11 +873,47 @@ body {
   font-weight: 700;
 }
 
+/* Hover-эффекты только для устройств с курсором (устраняет «двойной тап» в iOS Safari) */
+@media (hover: hover) {
+  .btn-footswitch-light:hover:not(:disabled) { background: #fff; }
+  .btn-hof-primary:hover:not(:disabled) { background: #e63244; }
+  .btn-pdf:hover:not(:disabled) { background: #2563eb; }
+  .btn-excel:hover:not(:disabled) { background: #0b5c2f; }
+  .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.14); }
+  .result-item:hover { background: var(--chassis-hover); }
+  .result-item:hover .inline-qty-box.hover-only,
+  .cat-item-row:hover .inline-qty-box.hover-only {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .inline-qty-btn:hover { background: #e63244; }
+  .catalog-toggle:hover { background: rgba(214, 40, 57, 0.18); }
+  .btn-hof-import:hover { background: rgba(214, 40, 57, 0.18); }
+  .cat-header:hover { background: var(--chassis-hover); }
+  .cat-item-row:hover { background: var(--chassis-hover); }
+  .btn-cart-search:hover {
+    border-color: var(--cart-accent);
+    background: #2b384f;
+    color: #ffffff;
+  }
+  .cart-section-header:hover { background: linear-gradient(90deg, #2f3e57 0%, #253145 100%); }
+  .qty-btn:hover { background: #334057; }
+  .remove-item-btn:hover { background: var(--led-red); color: #fff; }
+}
+
+/* На тач-экранах (iPhone / iPad / Android) быстрые счётчики видны и кликабельны сразу */
+@media (hover: none), (pointer: coarse) {
+  .inline-qty-box.hover-only {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
 @media (max-width: 560px) {
   .header { flex-direction: column; align-items: flex-start; }
   .price-controls { width: 100%; justify-content: flex-start; }
   .catalog-action-row { flex-direction: column; }
-  .footer-bar { padding: 10px 12px; }
+  .footer-bar { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   .total-sub { font-size: 0.72rem; }
   .total-main { font-size: 1.05rem; }
 }
