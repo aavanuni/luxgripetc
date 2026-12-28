@@ -1,4 +1,4 @@
-const safeStorage = window.safeStorage || (function () {
+window.safeStorage = window.safeStorage || (function () {
   const memoryStorage = Object.create(null);
 
   return {
@@ -28,6 +28,7 @@ const safeStorage = window.safeStorage || (function () {
 })();
 
 window.setupPriceManager = function (options) {
+  const storage = window.safeStorage;
   const { STORAGE_CATALOG, STORAGE_META, STORAGE_CUSTOM, parseWorkbook, normalizeText, onCatalogReady } = options;
 
   const excelInput = document.getElementById('excelInput');
@@ -54,14 +55,14 @@ window.setupPriceManager = function (options) {
         category,
         price
       }));
-      safeStorage.setItem(STORAGE_CATALOG, JSON.stringify(compactCatalog));
-      safeStorage.setItem(STORAGE_META, JSON.stringify(meta));
-      safeStorage.setItem(STORAGE_CUSTOM, isCustom ? '1' : '0');
+      storage.setItem(STORAGE_CATALOG, JSON.stringify(compactCatalog));
+      storage.setItem(STORAGE_META, JSON.stringify(meta));
+      storage.setItem(STORAGE_CUSTOM, isCustom ? '1' : '0');
     } catch (err) {
       console.warn('safeStorage переполнен или недоступен, очищаем кэш прайса:', err);
-      safeStorage.removeItem(STORAGE_CATALOG);
-      safeStorage.setItem(STORAGE_META, JSON.stringify(meta));
-      safeStorage.setItem(STORAGE_CUSTOM, isCustom ? '1' : '0');
+      storage.removeItem(STORAGE_CATALOG);
+      storage.setItem(STORAGE_META, JSON.stringify(meta));
+      storage.setItem(STORAGE_CUSTOM, isCustom ? '1' : '0');
     }
   }
 
@@ -77,25 +78,25 @@ window.setupPriceManager = function (options) {
   }
 
   async function loadDefaultPrice() {
-    const isCustomSaved = safeStorage.getItem(STORAGE_CUSTOM) === '1';
+    const isCustomSaved = storage.getItem(STORAGE_CUSTOM) === '1';
     if (isCustomSaved) return;
 
     try {
       const response = await fetch(`./price.xlsx?v=${Date.now()}`);
       if (!response.ok) {
-        if (!safeStorage.getItem(STORAGE_META)) updateStatusUI(null);
+        if (!storage.getItem(STORAGE_META)) updateStatusUI(null);
         return;
       }
       const workbook = XLSX.read(await response.arrayBuffer(), { type: 'array' });
       const parsed = parseWorkbook(workbook);
       if (parsed.length > 0) {
         applyParsed(parsed, false);
-      } else if (!safeStorage.getItem(STORAGE_META)) {
+      } else if (!storage.getItem(STORAGE_META)) {
         updateStatusUI(null);
       }
     } catch (err) {
       console.log('Офлайн-режим или локальный запуск: используем сохранённый прайс');
-      if (!safeStorage.getItem(STORAGE_META)) {
+      if (!storage.getItem(STORAGE_META)) {
         updateStatusUI(null);
       }
     }
@@ -122,17 +123,17 @@ window.setupPriceManager = function (options) {
 
   if (resetPriceBtn) {
     resetPriceBtn.addEventListener('click', () => {
-      safeStorage.setItem(STORAGE_CUSTOM, '0');
+      storage.setItem(STORAGE_CUSTOM, '0');
       if (priceStatus) priceStatus.textContent = 'Загрузка базового прайса...';
       loadDefaultPrice();
     });
   }
 
   try {
-    const savedMeta = safeStorage.getItem(STORAGE_META);
+    const savedMeta = storage.getItem(STORAGE_META);
     if (savedMeta) updateStatusUI(JSON.parse(savedMeta));
   } catch (err) {
-    safeStorage.removeItem(STORAGE_META);
+    storage.removeItem(STORAGE_META);
   }
 
   return { loadDefaultPrice };
