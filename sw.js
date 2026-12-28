@@ -1,4 +1,4 @@
-const CACHE_NAME = 'light-calc-v21';
+const CACHE_NAME = 'light-calc-v26';
 const ASSETS = [
   './',
   './index.html',
